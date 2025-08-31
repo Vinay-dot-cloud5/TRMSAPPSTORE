@@ -1,0 +1,23 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Apps collection - readable by all, writable only by admin
+    match /apps/{appId} {
+      allow read: if true;
+      allow write, delete: if request.auth != null 
+        && request.auth.token.email == 'archanakumariak117@gmail.com';
+    }
+    
+    // Users collection - users can read/write their own data, admin can read all
+    match /users/{userId} {
+      allow read, write: if request.auth != null 
+        && (request.auth.uid == userId || request.auth.token.email == 'archanakumariak117@gmail.com');
+    }
+    
+    // Default deny rule
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
